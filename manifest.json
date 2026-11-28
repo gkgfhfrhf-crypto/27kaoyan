@@ -1,0 +1,30 @@
+{
+ "name": "27考研冲刺打卡 · 厦门大学经济学院 025100 金融",
+ "short_name": "厦大025100冲刺",
+ "description": "2027考研厦门大学经济学院025100金融专业冲刺打卡：396经济类综合、431金融学综合、204英语（二）全天分时段排期与PDF双锁考卷库",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#F6F8FB",
+ "theme_color": "#00BFFF",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "id": "./"
+}
