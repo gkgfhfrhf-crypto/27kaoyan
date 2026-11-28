@@ -14122,7 +14122,10 @@ html.dark article.v86-spotlight{box-shadow:0 0 0 3px #164E63,0 0 0 8px rgba(34,2
           restDays: appState.restDays || {},
           makeupPool: appState.makeupPool || [],
           signupChecks: appState.signupChecks || {},
-          quickNotes: appState.quickNotes
+          quickNotes: appState.quickNotes,
+          v152Unsealed: (() => { try { return JSON.parse(localStorage.getItem("kaoyan27_xmu_v152_unsealed") || "{}") || appState.v152Unsealed || {}; } catch (e) { return appState.v152Unsealed || {}; } })(),
+          v152Rescheduled: (() => { try { return JSON.parse(localStorage.getItem("kaoyan27_xmu_v152_rescheduled") || "{}") || appState.v152Rescheduled || {}; } catch (e) { return appState.v152Rescheduled || {}; } })(),
+          engSolUnlocked: (() => { try { return JSON.parse(localStorage.getItem("kaoyan27_xmu_eng_sol_unlocked") || "{}") || {}; } catch (e) { return {}; } })()
         }
       };
       const body = {
@@ -14193,10 +14196,19 @@ html.dark article.v86-spotlight{box-shadow:0 0 0 3px #164E63,0 0 0 8px rgba(34,2
         }
         const resJson = await resp.json();
         const fileObj = resJson && resJson.files && resJson.files["kaoyan27_xmu_sync.json"];
-        if (!fileObj || !fileObj.content) {
-          throw new Error("云端存档中未找到 kaoyan27_xmu_sync.json 文件");
+        if (!fileObj || (!fileObj.content && !fileObj.raw_url)) {
+          throw new Error("云端存档中未找到 27 考研专用文件 kaoyan27_xmu_sync.json（请勿填入 28 考研的 Gist ID）");
         }
-        const parsed = JSON.parse(fileObj.content);
+        let rawContent = fileObj.content || "";
+        if ((fileObj.truncated || !rawContent) && fileObj.raw_url) {
+          const rawResp = await fetch(fileObj.raw_url);
+          if (!rawResp.ok) throw new Error(`拉取完整云端存档失败（HTTP ${rawResp.status}）`);
+          rawContent = await rawResp.text();
+        }
+        const parsed = JSON.parse(rawContent);
+        if (parsed.app && parsed.app !== "kaoyan27_xmu_tracker") {
+          throw new Error("该云端存档不属于 27 考研厦大 025100 应用，已自动拦截以防与 28 考研数据串乱");
+        }
         const cloudTime = parsed.updatedAt || "";
         // In silent on-load mode, only overwrite local if cloud is strictly newer
         if (silent && appState.updatedAt && cloudTime && cloudTime <= appState.updatedAt) {
@@ -14216,7 +14228,22 @@ html.dark article.v86-spotlight{box-shadow:0 0 0 3px #164E63,0 0 0 8px rgba(34,2
         if (src.customTasks && typeof src.customTasks === 'object') appState.customTasks = src.customTasks;
         if (src.planMoves && typeof src.planMoves === 'object') appState.planMoves = src.planMoves;
         if (src.dismissedConflicts && typeof src.dismissedConflicts === 'object') appState.dismissedConflicts = src.dismissedConflicts;
+        if (src.skippedTasks && typeof src.skippedTasks === 'object') appState.skippedTasks = src.skippedTasks;
+        if (src.restDays && typeof src.restDays === 'object') appState.restDays = src.restDays;
+        if (Array.isArray(src.makeupPool)) appState.makeupPool = src.makeupPool;
+        if (src.signupChecks && typeof src.signupChecks === 'object') appState.signupChecks = src.signupChecks;
         if (src.quickNotes && typeof src.quickNotes === 'object') appState.quickNotes = src.quickNotes;
+        if (src.v152Unsealed && typeof src.v152Unsealed === 'object') {
+          appState.v152Unsealed = src.v152Unsealed;
+          safeLocalStorageSet("kaoyan27_xmu_v152_unsealed", JSON.stringify(src.v152Unsealed), "试卷拆封状态");
+        }
+        if (src.v152Rescheduled && typeof src.v152Rescheduled === 'object') {
+          appState.v152Rescheduled = src.v152Rescheduled;
+          safeLocalStorageSet("kaoyan27_xmu_v152_rescheduled", JSON.stringify(src.v152Rescheduled), "考试改期状态");
+        }
+        if (src.engSolUnlocked && typeof src.engSolUnlocked === 'object') {
+          safeLocalStorageSet("kaoyan27_xmu_eng_sol_unlocked", JSON.stringify(src.engSolUnlocked), "英语范文解锁状态");
+        }
         v33ReapplyMoves();
         appState.updatedAt = cloudTime || new Date().toISOString();
         saveState(true);
@@ -14225,6 +14252,7 @@ html.dark article.v86-spotlight{box-shadow:0 0 0 3px #164E63,0 0 0 8px rgba(34,2
         setSyncIndicator("ok", "已从云端拉取最新记录");
         renderMiniCalendar();
         switchTab(appState.activeTab);
+        if (typeof window.__v152RefreshAllExamViews === "function") window.__v152RefreshAllExamViews();
         showToast("已从云端同步最新打卡记录！");
       } catch (err) {
         setSyncIndicator("error", "云端拉取失败");
