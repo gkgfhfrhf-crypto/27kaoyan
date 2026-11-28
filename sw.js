@@ -1,6 +1,6 @@
 /* 厦大025100 · 27考研冲刺打卡 · 极速分层离线 Service Worker (v181：全自动无感刷新 + 0ms版本化缓存 + 大题库独立缓存) */
-const APP_CACHE = "kaoyan27-xmu-app-v1";
-const STATIC_CACHE = "kaoyan27-xmu-static-v1";
+const APP_CACHE = "kaoyan27-xmu-app-v2";
+const STATIC_CACHE = "kaoyan27-xmu-static-v2";
 
 // 大体积静态库与稳定数据集：独立永久缓存，更新小版本时绝不重复下载
 const STATIC_RE = /\/(?:exam-vault|schedule-data|knowledge-data|pdf\.worker\.min|pdf\.min|math|vocab-data|lucide\.min|chart\.umd)\.js$|\.(?:png|jpg|jpeg|svg|webp|woff2?|ttf|pdf)$/i;
