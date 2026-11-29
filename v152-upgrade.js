@@ -665,7 +665,7 @@
       : null;
 
     if (v158SolInfo) {
-      const solHref = "./" + v158SolInfo.file;
+      const solHref = "./" + v158SolInfo.file.split("/").pop();
       const solDlName = (paper.code || "exam") + "_标准解析.pdf";
       bodyHtml += '<div style="margin-bottom:12px;padding:13px 15px;border-radius:12px;background:linear-gradient(135deg,#ECFDF5 0%,#F0FDF4 100%);border:1px solid #6EE7B7;color:#065F46;font-size:13px;line-height:1.7">' +
         '<b>✅ 已完成提交与批改解锁！</b><br>已为本套 <b>' + esc(paper.title) + '</b> 解锁内置标准解析 PDF（共 <b>' + v158SolInfo.pages + ' 页</b> · 支持应用内缩放与离线缓存）。' +
@@ -678,7 +678,7 @@
     }
 
     if (xmuPaperPdf) {
-      const pHref = "./" + xmuPaperPdf;
+      const pHref = "./" + xmuPaperPdf.split("/").pop();
       const pDlName = (paper.code || "exam") + "_原卷.pdf";
       bodyHtml += '<div style="margin-bottom:12px;padding:13px 15px;border-radius:12px;background:linear-gradient(135deg,#EFF6FF 0%,#F0F9FF 100%);border:1px solid #93C5FD;color:#1E3A8A;font-size:13px;line-height:1.7">' +
         '<b>📄 试卷原卷 PDF 已拆封就绪</b>（共 <b>' + (paper.paperPages || "?") + ' 页</b> · 闭卷计时演练）<br>' +
@@ -1043,9 +1043,13 @@
       const tr = document.querySelector('[data-v42-open="' + meta.date + '"][data-v42-sub="' + meta.sub + '"][data-v42-tab="grid"]');
       if (tr) tr.click();
     };
+    const paperPdfBtn = document.getElementById("v27OpenPaperPdfBtn");
+    if (paperPdfBtn && xmuPaperPdf) {
+      paperPdfBtn.onclick = () => openSolutionPdfViewer("./" + xmuPaperPdf, paper.title + " · 原卷 PDF", (paper.code || "exam") + "_原卷.pdf", paper.paperPages || 0);
+    }
     const solBtn = document.getElementById("v159OpenSolPdfBtn");
     if (solBtn && v158SolInfo) {
-      solBtn.onclick = () => openSolutionPdfViewer("./" + v158SolInfo.file, v158SolYear + "年396经济类综合能力真题解析", (paper.code || "exam") + "_标准解析.pdf", v158SolInfo.pages);
+      solBtn.onclick = () => openSolutionPdfViewer("./" + v158SolInfo.file, paper.title + " · 标准解析 PDF", (paper.code || "exam") + "_标准解析.pdf", v158SolInfo.pages || 0);
     }
     const relockBtn = document.getElementById("v152RelockPaper");
     if (relockBtn) relockBtn.onclick = () => {
