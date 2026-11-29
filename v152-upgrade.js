@@ -1200,7 +1200,8 @@
           SUB_META.filter(s => allExt.some(x => (x.sub || (x.task && x.task.id) || "math") === s.id)).map(s => {
             const cnt = allExt.filter(x => (x.sub || (x.task && x.task.id) || "math") === s.id).length;
             const on = curExtSubject === s.id;
-            return '<button type="button" data-v165-ext-subject="' + s.id + '" class="v152-subbtn' + (on ? ' on' : '') + '" style="' + (on ? 'background:' + s.solid : '') + '">' + s.name + ' · 历年官方解析 (' + cnt + '套)</button>';
+            const extSubDesc = (s.id === "signal") ? "早年历年真题 (" + cnt + "套 · 2011–2015)" : "历年官方解析 (" + cnt + "套)";
+            return '<button type="button" data-v165-ext-subject="' + s.id + '" class="v152-subbtn' + (on ? ' on' : '') + '" style="' + (on ? 'background:' + s.solid : '') + '">' + s.name + ' · ' + extSubDesc + '</button>';
           }).join("");
       }
     }
